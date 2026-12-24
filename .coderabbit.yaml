@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+
+language: en-GB
+early_access: false
+
+reviews:
+  profile: assertive
+
+  auto_approvals:
+    enabled: false
+
+  high_level_summary: true
+  review_status: true
+  collapse_walkthrough: false
+  poem: false
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+
+  path_filters:
+    - "!**/.terraform/providers/**"
+    - "!**/.idea/**"
+
+  path_instructions:
+    - path: "**/*.tf"
+      instructions: |
+        Review all Terraform and OpenTofu resources for:
+
+        - Security vulnerabilities and least-privilege access.
+        - Hardcoded credentials, API tokens and passwords.
+        - Idempotency and infrastructure drift.
+        - Unexpected resource replacements or destruction risks.
+        - Correct use of for_each and count.
+        - Provider version constraints.
+        - Missing input validation.
+        - Incorrect resource dependencies.
+        - Unnecessary lifecycle ignore_changes rules.
+        - Compatibility with OpenTofu.
+        - Missing sensitive declarations for confidential outputs.
+
+        Never recommend embedding credentials in source code.
+        Credentials must be retrieved from HashiCorp Vault.
+
+    - path: "**/backend.tf"
+      instructions: |
+        Ensure the backend is compatible with the central Lynx
+        remote state platform.
+
+        Flag:
+        - Hardcoded backend credentials.
+        - Environment-specific backend addresses.
+        - Local state configuration.
+        - Disabled state locking.
+        - Changes that could migrate or replace existing state.
+
+        Backend configuration must be injected at runtime.
+
+    - path: "**/*.tfvars"
+      instructions: |
+        Flag credentials and confidential information.
+        Environment configuration must remain separate from
+        provider authentication credentials.
+
+    - path: "**/*.tofutest.hcl"
+      instructions: |
+        Verify that tests:
+
+        - Mock external providers where appropriate.
+        - Do not use real provider credentials.
+        - Assert meaningful resource behaviour.
+        - Cover invalid input and boundary conditions.
+        - Test environment-specific configuration.
+        - Avoid creating real infrastructure.
+
+        Reject meaningless assertions and placeholder tests.
+
+    - path: "**/*.ps1"
+      instructions: |
+        Review PowerShell scripts for:
+
+        - PowerShell 7 compatibility.
+        - Robust error handling.
+        - Native command exit-code handling.
+        - Parameter validation.
+        - Idempotency and safe retries.
+        - Secure Vault authentication.
+        - Secret redaction.
+        - Proper temporary-file cleanup.
+        - Safe use of environment variables.
+
+        Never expose Vault tokens, AppRole SecretIDs or
+        provider credentials in logs or exceptions.
+
+    - path: ".buildkite/**"
+      instructions: |
+        Ensure pipelines use the approved shared templates.
+
+        Verify:
+        - Pinned shared-template commit references.
+        - Correct Buildkite queue selection.
+        - Mandatory security and policy checks.
+        - Successful validation before deployment.
+        - OpenTofu plan integrity verification.
+        - Manual production deployment approval.
+        - Secure artifact handling.
+        - Vault-based credential retrieval.
+        - No hardcoded credentials.
+        - No bypass of failed security gates.
+
+    - path: "**/*.rego"
+      instructions: |
+        Review OPA policies for:
+
+        - Default-deny behaviour where appropriate.
+        - Correct handling of missing inputs.
+        - Destructive infrastructure change detection.
+        - Provider allowlists.
+        - Policy bypass vulnerabilities.
+        - Meaningful policy violation messages.
+        - Adequate positive and negative test coverage.
+
+    - path: "**/policy-profiles/**/*.json"
+      instructions: |
+        Verify environment-specific governance settings.
+        Flag relaxed production controls, unapproved providers,
+        excessive resource-change limits and removed protections.
+
+    - path: "**/README.md"
+      instructions: |
+        Check that documentation accurately describes:
+
+        - Provider prerequisites.
+        - Vault authentication requirements.
+        - Lynx remote state usage.
+        - Buildkite deployment workflows.
+        - Testing and validation.
+        - Safe rollback and recovery procedures.
+
+  tools:
+    tflint:
+      enabled: false
+
+    trivy:
+      enabled: false
+
+    trufflehog:
+      enabled: false
+
+chat:
+  auto_reply: true
