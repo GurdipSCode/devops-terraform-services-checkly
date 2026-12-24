@@ -1,0 +1,5 @@
+{
+  "templates_commit": "20dc985b99b2673822f485c084d0c5947ea2ed6a",
+  "provider": "checkly",
+  "templates_repository": "https://github.com/GurdipSCode/devops-buildkite-pipeline-templates.git"
+}
