@@ -1,1 +1,39 @@
+pre-commit:
+  parallel: true
 
+  commands:
+    tofu-fmt:
+      glob: "*.{tf,tfvars}"
+      run: tofu fmt -check -recursive -diff
+
+    tofu-validate:
+      glob: "*.{tf,tfvars}"
+      run: tofu validate -no-color
+
+    tflint:
+      glob: "*.{tf,tfvars}"
+      run: tflint --recursive
+
+    prettier:
+      glob: "*.{json,yml,yaml,md}"
+      run: npx prettier --check {staged_files}
+
+pre-push:
+  parallel: true
+
+  commands:
+    tfsec:
+      glob: "*.{tf,tfvars}"
+      run: tfsec . --no-color
+
+    checkov:
+      glob: "*.{tf,tfvars}"
+      run: checkov --directory . --framework terraform --quiet
+
+    gitguardian:
+      run: ggshield secret scan pre-push
+
+commit-msg:
+  commands:
+    conventional-commit:
+      run: npx --no-install commitlint --edit {1}
