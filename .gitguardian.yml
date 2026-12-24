@@ -1,0 +1,32 @@
+version: 2
+
+# Fail the pipeline when secrets are detected.
+exit_zero: false
+
+verbose: false
+
+# GitGuardian SaaS instance.
+instance: https://dashboard.gitguardian.com
+
+# Keep TLS certificate verification enabled.
+insecure: false
+
+max_commits_for_hook: 100
+
+secret:
+  # Never expose credentials in pipeline logs.
+  show_secrets: false
+
+  # Continue detecting previously reported secrets.
+  ignore_known_secrets: false
+
+  ignored_paths:
+    # Generated provider binary caches.
+    - ".terraform/providers/**/*"
+    - "**/.terraform/providers/**/*"
+
+  # Keep all secret detectors enabled.
+  ignored_detectors: []
+
+  # Add only individually reviewed false positives.
+  ignored_matches: []
