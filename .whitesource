@@ -1,0 +1,37 @@
+{
+  "remediateSettings": {
+    "enableRenovate": true,
+    "extends": [
+      "config:recommended",
+      ":semanticCommits"
+    ],
+    "enabledManagers": [
+      "terraform"
+    ],
+    "timezone": "Europe/London",
+    "automerge": false,
+    "prConcurrentLimit": 3,
+    "prHourlyLimit": 1,
+    "labels": [
+      "dependencies",
+      "opentofu"
+    ],
+    "semanticCommitType": "chore",
+    "semanticCommitScope": "deps",
+    "packageRules": [
+      {
+        "matchUpdateTypes": ["major"],
+        "dependencyDashboardApproval": true,
+        "addLabels": ["breaking-change-review"]
+      },
+      {
+        "matchUpdateTypes": ["minor"],
+        "addLabels": ["minor-update"]
+      },
+      {
+        "matchUpdateTypes": ["patch"],
+        "addLabels": ["patch-update"]
+      }
+    ]
+  }
+}
